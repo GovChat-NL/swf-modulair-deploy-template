@@ -1,9 +1,9 @@
-# Copy from https://github.com/GovChat-NL/swf-modulair-kern v0.2.0. Do not edit.
+# Copy from https://github.com/GovChat-NL/swf-modulair-kern v0.2.1. Do not edit.
 # To change the version: ./govchat kern set <version> --env productie
 
 # What the kern is. The govchat command reads this file. It is the same for each organisation.
 name: kern
-version: 0.2.0
+version: 0.2.1
 contract: v2
 chart: oci://ghcr.io/librechat-ai/librechat-chart/librechat
 chartVersion: 3.2.1 # LibreChat v0.8.9
@@ -36,5 +36,5 @@ config:
   librechat.configEnv.AZURE_BASE_URL: { required: true, description: "Azure OpenAI base URL (it ends with /openai/deployments/<deployment name>)" }
 source:
   url: https://github.com/GovChat-NL/swf-modulair-kern
-  version: v0.2.0
-  commit: 33a935426dd6e8b7c522bb36a005e81bc24a2a08
+  version: v0.2.1
+  commit: a8c7b41c2577254d076db37e25616aaa6465b628

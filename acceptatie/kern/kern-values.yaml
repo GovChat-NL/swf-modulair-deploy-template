@@ -1,4 +1,4 @@
-# Copy from https://github.com/GovChat-NL/swf-modulair-kern v0.2.0. Do not edit.
+# Copy from https://github.com/GovChat-NL/swf-modulair-kern v0.2.1. Do not edit.
 # To change the version: ./govchat kern set <version> --env acceptatie
 # The kern of GovChat: the settings that are the same for each organisation.
 # These are values for the official LibreChat chart (see kern.yaml and README.md).
@@ -49,8 +49,8 @@ librechat:
     OPENID_BUTTON_LABEL: "Inloggen met Microsoft"
     OPENID_AUTO_REDIRECT: "true"
     OPENID_USE_END_SESSION_ENDPOINT: "true"
-    # Only accounts with the role govchat-user get in; govchat-admin is administrator.
-    OPENID_REQUIRED_ROLE: "govchat-user"
+    # Accounts with the role govchat-user or govchat-admin get in; govchat-admin is administrator.
+    OPENID_REQUIRED_ROLE: "govchat-user,govchat-admin"
     OPENID_REQUIRED_ROLE_TOKEN_KIND: "id"
     OPENID_REQUIRED_ROLE_PARAMETER_PATH: "roles"
     OPENID_ADMIN_ROLE: "govchat-admin"

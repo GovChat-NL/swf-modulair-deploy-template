@@ -95,7 +95,8 @@ Then:
 
 In Entra ID, the app registration needs for each environment the redirect URI
 `https://<web address>/oauth/openid/callback` and the app roles `govchat-user` and
-`govchat-admin`. The roles must be in the ID token (claim `roles`).
+`govchat-admin`. The roles must be in the ID token (claim `roles`). An account gets access
+with one of the two roles; `govchat-admin` also makes the account an administrator.
 
 ## Add an app
 
@@ -137,7 +138,7 @@ the app.
 ## Change the version of the kern
 
 ```sh
-./govchat kern set v0.2.0 --env acceptatie
+./govchat kern set v0.2.1 --env acceptatie
 ```
 
 Use `latest` for the newest version. The pull request shows each change in the settings of
