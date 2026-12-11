@@ -30,6 +30,7 @@ Nobody changes the cluster manually.
 govchat                        starts the govchat command in a fixed version
 govchat.yaml                   the environments and the permitted sources
 shared/kern.yaml               YOU: settings of the kern for all environments
+shared/models.yaml             YOU: the language models and their parameters
 shared/branding.yaml           generated from the files in branding/
 branding/                      YOU: the logo and the icons
 acceptatie/
@@ -81,7 +82,7 @@ Then:
    ```sh
    ./govchat init
    ```
-   The command asks for the web address of each environment, and for the values of Entra ID and Azure OpenAI.
+   The command asks for the web address of each environment, for the values of Entra ID and Azure OpenAI, and for the name of your model.
 2. Look at the ingress settings in `acceptatie/kern/settings.yaml` and `productie/kern/settings.yaml`. Change them for your cluster. Then run `./govchat build`.
 3. If you have your own logo: replace the files in `branding/` and run `./govchat branding`. Then run `./govchat build`.
 4. Commit and push.
@@ -97,6 +98,72 @@ In Entra ID, the app registration needs for each environment the redirect URI
 `https://<web address>/oauth/openid/callback` and the app roles `govchat-user` and
 `govchat-admin`. The roles must be in the ID token (claim `roles`). An account gets access
 with one of the two roles; `govchat-admin` also makes the account an administrator.
+
+## The language models
+
+The file `shared/models.yaml` contains the models that your organisation uses. You do not
+need to know LibreChat to fill in this file. The template has one model:
+
+```yaml
+models:
+  - name: gpt-6.1-terra            # the name of the model at the provider
+    label: "GovChat standaard"     # the name that a user sees
+    deployment: my-terra           # the name of your deployment in Azure
+```
+
+**Give the real name of the model in `name`.** Do not give the name of your deployment
+there. The chat uses the name to send the correct request for that model. If the name is
+incorrect, a model such as `gpt-6.1-terra` refuses each question when an app with tools
+is installed.
+
+To change a model or its parameters:
+
+1. Change `shared/models.yaml`.
+2. Run `./govchat build`. The command shows the models of each environment. If the file has an error, the command tells you the model and the field.
+3. Commit on a branch and open a pull request.
+
+All fields of a model:
+
+| Field | Required | Function |
+|---|---|---|
+| `name` | Yes | The name of the model at the provider. |
+| `label` | Yes | The name that a user sees. Use only letters, digits, spaces, dots, hyphens and apostrophes. |
+| `deployment` | Yes | The name of the deployment in Azure. |
+| `default` | If there is more than one model | `true` for the model that a new conversation uses. |
+| `environments` | No | A list of environments, for example `[acceptatie]`. Without this field, the model is in all environments. |
+| `parameters` | No | See the table below. |
+| `api` | No | `chat` or `responses`. Usually you do not set this. The command selects `responses` for the gpt-6 models and `chat` for all other models. |
+
+The parameters of a model:
+
+| Parameter | Values | Function |
+|---|---|---|
+| `reasoning_effort` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` | How much the model thinks before it answers. Not each model accepts each value. |
+| `temperature` | 0 to 2 | A lower value gives answers with less variation. |
+| `top_p` | 0 to 1 | An alternative for `temperature`. |
+| `max_tokens` | A full number | The maximum length of an answer. |
+
+A model with more than one entry:
+
+```yaml
+models:
+  - name: gpt-6.1-terra
+    label: "GovChat standaard"
+    deployment: my-terra
+    default: true
+    parameters:
+      reasoning_effort: low
+  - name: gpt-4.1
+    label: "GovChat snel"
+    deployment: my-gpt41
+    environments: [acceptatie]
+```
+
+- Each model is one selection in the chat. All models have the same instruction and the same tools. These come from the kern and from the apps.
+- All models use the Azure resource, the API version and the key that you gave in `shared/kern.yaml` and in the Secret. `AZURE_BASE_URL` must contain `/openai/deployments/<deployment name>`.
+- To test a new model, give it `environments: [acceptatie]`. After the test, remove that line with a second pull request.
+- The environment `lokaal` sends each model to the replacement model.
+- If you delete `shared/models.yaml`, the chat uses the one deployment from `shared/kern.yaml` with the fixed name `govchat-standaard`. A repository that was made before this file was available operates in this way, and it continues to operate.
 
 ## Add an app
 
@@ -171,7 +238,8 @@ To stop: `./govchat local down`.
 
 The file `.github/workflows/check.yml` runs `./govchat check` for each pull request.
 Gitea Actions and GitHub Actions can run this file. The check fails if a person changed an
-input file and did not run `./govchat build`.
+input file and did not run `./govchat build`. It also fails if `shared/models.yaml` has an
+error.
 
 ## Updates
 

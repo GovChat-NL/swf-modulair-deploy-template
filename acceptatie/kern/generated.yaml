@@ -54,14 +54,16 @@ librechat:
       azureOpenAI:
         titleModel: "current_model"
         groups:
-          - group: "govchat"
-            apiKey: "${AZURE_MODEL_KEY}"
-            instanceName: "${AZURE_INSTANCE_NAME}"
-            version: "${AZURE_API_VERSION}"
-            baseURL: "${AZURE_BASE_URL}"
+          - group: gpt-6.1-terra
+            apiKey: ${AZURE_MODEL_KEY}
+            instanceName: ${AZURE_INSTANCE_NAME}
+            version: ${AZURE_API_VERSION}
+            baseURL: https://example-resource.cognitiveservices.azure.com/openai/deployments/example-deployment
+            addParams:
+              useResponsesApi: true
             models:
-              govchat-standaard:
-                deploymentName: "${AZURE_DEPLOYMENT_NAME}"
+              gpt-6.1-terra:
+                deploymentName: example-deployment
 
     # One fixed assistant. A new assistant is a new entry in this list.
     modelSpecs:
@@ -69,19 +71,19 @@ librechat:
       prioritize: true
       list:
         - name: govchat-standaard
-          label: "GovChat standaard"
-          default: true
-          description: "Algemene chat. Geen persoonsgegevens invoeren."
+          label: GovChat standaard
+          description: Algemene chat. Geen persoonsgegevens invoeren.
           preset:
-            endpoint: "azureOpenAI"
-            model: "govchat-standaard"
-            modelLabel: "GovChat"
+            endpoint: azureOpenAI
+            model: gpt-6.1-terra
+            modelLabel: GovChat
             promptPrefix: |
               Je bent GovChat, een AI-assistent voor medewerkers van een Nederlandse overheidsorganisatie. Je antwoordt in helder Nederlands, tenzij de gebruiker om een andere taal vraagt.
 
               Persoonsgegevens horen niet in dit gesprek. Bevat een bericht van de gebruiker gegevens waarmee een persoon te herkennen is (zoals een naam met adres, een BSN, een geboortedatum, een telefoonnummer, een e-mailadres van een inwoner, of gegevens over gezondheid, schulden of strafrecht), begin je antwoord dan met deze waarschuwing: "Let op: dit bericht lijkt persoonsgegevens te bevatten. Voer geen persoonsgegevens in GovChat in. Haal ze weg of maak ze anoniem." Herhaal de persoonsgegevens niet in je antwoord en help verder alleen met het deel van de vraag dat zonder die gegevens te beantwoorden is.
 
               Je kunt fouten maken. Zeg het als je iets niet zeker weet, en verzin geen bronnen, wetsartikelen of cijfers.
+          default: true
           mcpServers:
             - time
     mcpSettings:

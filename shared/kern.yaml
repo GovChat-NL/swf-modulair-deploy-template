@@ -9,7 +9,8 @@ librechat:
     # of the environment, followed by /oauth/openid/callback
     OPENID_ISSUER: "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0/"
     OPENID_CLIENT_ID: "00000000-0000-0000-0000-000000000000"
-    # The model in Azure AI Foundry / Azure OpenAI. The base URL ends with the deployment name.
+    # The connection to Azure AI Foundry / Azure OpenAI. The base URL ends with the deployment name.
+    # The models and their deployments are in shared/models.yaml.
     AZURE_INSTANCE_NAME: "example-resource"
     AZURE_DEPLOYMENT_NAME: "example-deployment"
     AZURE_API_VERSION: "2024-10-21"

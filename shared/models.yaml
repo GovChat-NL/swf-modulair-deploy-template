@@ -1,0 +1,26 @@
+# The language models of your organisation, for all environments. You write this file.
+# Run ./govchat build after each change. The command does the checks.
+#
+# name         the name of the model at the provider (example: gpt-6.1-terra).
+#              This is not the name of your deployment.
+# label        the name that a user sees in the chat.
+# deployment   the name of the deployment in Azure AI Foundry / Azure OpenAI.
+#
+# The Azure resource, the API version and the key are in shared/kern.yaml and in the Secret.
+# The prompt and the safety settings belong to the kern. You cannot change them here.
+# All fields are in README.md, section "The language models".
+
+models:
+  - name: gpt-6.1-terra
+    label: "GovChat standaard"
+    deployment: example-deployment
+    # parameters:
+    #   reasoning_effort: low      # none, minimal, low, medium, high, xhigh or max
+    #   temperature: 0.2           # 0 to 2
+    #   max_tokens: 4000
+
+  # A second model. One model must have "default: true".
+  # - name: gpt-4.1
+  #   label: "GovChat snel"
+  #   deployment: my-gpt41
+  #   environments: [acceptatie]   # only in these environments, for a test
