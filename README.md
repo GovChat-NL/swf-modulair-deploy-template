@@ -8,7 +8,8 @@
 This is the start point for the deploy repository of an organisation. An organisation
 makes its own repository from this template **one time**. That repository contains the
 decisions of the organisation: which kern, which apps, which versions and which settings.
-Rancher Fleet reads that repository and deploys it.
+Rancher Fleet reads that repository and deploys it. Fleet is the part of Rancher that
+copies the content of a Git repository to a Kubernetes cluster.
 
 This is one of five repositories that belong together:
 
@@ -47,8 +48,11 @@ acceptatie/
       settings.yaml            YOU: the settings of the app (only if the app has settings)
       manifests.yaml           GENERATED. Do not edit.
       fleet.yaml               GENERATED. Do not edit.
+    litellm/                   only if you added the gateway. Do not edit.
 productie/                     the same structure
 lokaal/                        the same structure, for a test cluster on your computer
+  kern/
+    local-services.yaml        copy from the kern repository: the replacement model and a database. Do not edit.
 ```
 
 - You write the files with `YOU`.
@@ -132,6 +136,7 @@ All fields of a model:
 | `deployment` | Yes, for Azure | The name of the deployment in Azure. |
 | `provider` | No | Only with a gateway: the provider of the model, if it is not Azure. See "Add a gateway". |
 | `key` | With `provider` | The name of the key of that provider in the Secret of the gateway. |
+| `baseUrl` | No | Only with `provider`: the address of the provider, if it is not the standard address. |
 | `default` | If there is more than one model | `true` for the model that a new conversation uses. |
 | `environments` | No | A list of environments, for example `[acceptatie]`. Without this field, the model is in all environments. |
 | `parameters` | No | See the table below. |
@@ -178,10 +183,10 @@ the language models.
    ```sh
    ./govchat app add litellm --env acceptatie
    ```
-   This makes the folder `acceptatie/apps/litellm/`. From now on, all models of
+   This makes the folder `acceptatie/apps/litellm/`. After this step, all models of
    `shared/models.yaml` go through the gateway in this environment. You do not write a
    configuration for the gateway.
-2. If you want a model of a different provider, add it to `shared/models.yaml`. Give it `environments: [acceptatie]` as long as `productie` has no gateway:
+2. If you want a model of a different provider, add it to `shared/models.yaml`. Give it `environments: [acceptatie]` while `productie` has no gateway:
    ```yaml
      - name: mistral-large-latest
        label: "GovChat Mistral"
