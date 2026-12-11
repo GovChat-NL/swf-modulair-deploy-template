@@ -132,15 +132,15 @@ All fields of a model:
 | Field | Required | Function |
 |---|---|---|
 | `name` | Yes | The name of the model at the provider. |
-| `label` | Yes | The name that a user sees. Use only letters, digits, spaces, dots, hyphens and apostrophes. |
+| `label` | Yes | The name that a user sees. Use only letters, digits, spaces, dots, hyphens and apostrophes. The first character must be a letter or a digit. |
 | `deployment` | Yes, for Azure | The name of the deployment in Azure. |
 | `provider` | No | Only with a gateway: the provider of the model, if it is not Azure. See "Add a gateway". |
-| `key` | With `provider` | The name of the key of that provider in the Secret of the gateway. |
-| `baseUrl` | No | Only with `provider`: the address of the provider, if it is not the standard address. |
+| `key` | For a provider that is not Azure | The name of the key of that provider in the Secret of the gateway. Not permitted for an Azure model. |
+| `baseUrl` | No | Only for a provider that is not Azure: the address of the provider, if it is not the standard address. |
 | `default` | If there is more than one model | `true` for the model that a new conversation uses. |
 | `environments` | No | A list of environments, for example `[acceptatie]`. Without this field, the model is in all environments. |
 | `parameters` | No | See the table below. |
-| `api` | No | `chat` or `responses`. Usually you do not set this. The command selects `responses` for the gpt-6 models and `chat` for all other models. |
+| `api` | No | `chat` or `responses`. Usually you do not set this. The command selects `responses` for the gpt-6 models with `astra`, `sol`, `terra` or `luna` in the name, and `chat` for all other models. The environment `lokaal` always uses `chat`. |
 
 The parameters of a model:
 
@@ -149,7 +149,7 @@ The parameters of a model:
 | `reasoning_effort` | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, `max` | How much the model thinks before it answers. Not each model accepts each value. |
 | `temperature` | 0 to 2 | A lower value gives answers with less variation. |
 | `top_p` | 0 to 1 | An alternative for `temperature`. |
-| `max_tokens` | A full number | The maximum length of an answer. |
+| `max_tokens` | A full number larger than 0 | The maximum length of an answer. |
 
 A model with more than one entry:
 
@@ -168,7 +168,7 @@ models:
 ```
 
 - Each model is one selection in the chat. All models have the same instruction and the same tools. These come from the kern and from the apps.
-- All models use the Azure resource, the API version and the key that you gave in `shared/kern.yaml` and in the Secret. `AZURE_BASE_URL` must contain `/openai/deployments/<deployment name>`.
+- All Azure models use the Azure resource, the API version and the key that you gave in `shared/kern.yaml` and in the Secret. With a gateway, the chat connects to the gateway, and the gateway uses this connection for the Azure models. `AZURE_BASE_URL` must contain `/openai/deployments/<deployment name>`.
 - To test a new model, give it `environments: [acceptatie]`. After the test, remove that line with a second pull request.
 - The environment `lokaal` sends each model to the replacement model. To test the gateway on your computer: `./govchat app add litellm --env lokaal` and `./govchat local up`.
 - If you delete `shared/models.yaml`, the chat uses the one deployment from `shared/kern.yaml` with the fixed name `govchat-standaard`. A repository that was made before this file was available operates in this way, and it continues to operate.
@@ -186,6 +186,12 @@ the language models.
    This makes the folder `acceptatie/apps/litellm/`. After this step, all models of
    `shared/models.yaml` go through the gateway in this environment. You do not write a
    configuration for the gateway.
+
+   > [!WARNING]
+   > Version 0.4.0 of the `govchat` command has an error. If your settings contain the list
+   > `global.librechat.env`, the chat does not get the key of the gateway, and the models do
+   > not operate. Version 0.4.1 corrects this. Do not add a gateway to an environment with
+   > that list before the file `govchat` uses version 0.4.1 or later.
 2. If you want a model of a different provider, add it to `shared/models.yaml`. Give it `environments: [acceptatie]` while `productie` has no gateway:
    ```yaml
      - name: mistral-large-latest
@@ -209,9 +215,16 @@ To remove the gateway:
 ./govchat app remove litellm --env acceptatie
 ```
 
-If a model or an app needs the gateway, the command tells you. Remove that model from
-`shared/models.yaml` first. After that, the chat connects directly to Azure again, and the
-repository contains nothing about the gateway.
+The command deletes the folder of the gateway. If a model or an app needs the gateway, the
+command shows `NOT READY` and the cause. Then do these steps:
+
+1. Remove each model with a provider that is not Azure from `shared/models.yaml`.
+2. Remove each app that uses the language models (`ai: true`) from that environment.
+3. Run `./govchat build`.
+
+After that, the chat connects directly to Azure again, and the repository contains nothing
+about the gateway. The Secret of the gateway stays in the cluster. After the deployment,
+delete it with the `kubectl` command that `app remove` shows.
 
 Your organisation can also use a different gateway. A gateway is an app. Add it with its
 full address, after you put the address in `allowedSources` of `govchat.yaml`. The rules
@@ -253,7 +266,8 @@ This is also a pull request.
 ```
 
 Commit on a branch and open a pull request. After the merge, Fleet deletes all parts of
-the app.
+the app. A Secret that you created for the app stays in the cluster. The command shows how
+to delete it.
 
 ## Change the version of the kern
 
