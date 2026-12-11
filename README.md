@@ -186,12 +186,6 @@ the language models.
    This makes the folder `acceptatie/apps/litellm/`. After this step, all models of
    `shared/models.yaml` go through the gateway in this environment. You do not write a
    configuration for the gateway.
-
-   > [!WARNING]
-   > Version 0.4.0 of the `govchat` command has an error. If your settings contain the list
-   > `global.librechat.env`, the chat does not get the key of the gateway, and the models do
-   > not operate. Version 0.4.1 corrects this. Do not add a gateway to an environment with
-   > that list before the file `govchat` uses version 0.4.1 or later.
 2. If you want a model of a different provider, add it to `shared/models.yaml`. Give it `environments: [acceptatie]` while `productie` has no gateway:
    ```yaml
      - name: mistral-large-latest
