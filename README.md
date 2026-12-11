@@ -10,12 +10,13 @@ makes its own repository from this template **one time**. That repository contai
 decisions of the organisation: which kern, which apps, which versions and which settings.
 Rancher Fleet reads that repository and deploys it.
 
-This is one of four repositories that belong together:
+This is one of five repositories that belong together:
 
 | Repository | Function |
 |---|---|
 | [`swf-modulair-kern`](https://github.com/GovChat-NL/swf-modulair-kern) | The basic chat. |
 | [`swf-modulair-app-time`](https://github.com/GovChat-NL/swf-modulair-app-time) | The trial app, and the example of an app. |
+| [`swf-modulair-gateway-litellm`](https://github.com/GovChat-NL/swf-modulair-gateway-litellm) | The LiteLLM gateway (optional), and the example of a gateway. |
 | [`swf-modulair-manager`](https://github.com/GovChat-NL/swf-modulair-manager) | The `govchat` command, and the rules for an app. |
 | **`swf-modulair-deploy-template`** | The start point for a deploy repository (this repository). |
 
