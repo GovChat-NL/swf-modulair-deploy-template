@@ -3,4 +3,4 @@
 # change the version in the last line with a pull request.
 # For development of the command: set GOVCHAT_CLI to the path of govchat.js.
 [ -n "${GOVCHAT_CLI:-}" ] && exec node "$GOVCHAT_CLI" "$@"
-exec npx --yes github:GovChat-NL/swf-modulair-manager#v0.3.0 "$@"
+exec npx --yes github:GovChat-NL/swf-modulair-manager#v0.4.0 "$@"

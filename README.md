@@ -128,7 +128,9 @@ All fields of a model:
 |---|---|---|
 | `name` | Yes | The name of the model at the provider. |
 | `label` | Yes | The name that a user sees. Use only letters, digits, spaces, dots, hyphens and apostrophes. |
-| `deployment` | Yes | The name of the deployment in Azure. |
+| `deployment` | Yes, for Azure | The name of the deployment in Azure. |
+| `provider` | No | Only with a gateway: the provider of the model, if it is not Azure. See "Add a gateway". |
+| `key` | With `provider` | The name of the key of that provider in the Secret of the gateway. |
 | `default` | If there is more than one model | `true` for the model that a new conversation uses. |
 | `environments` | No | A list of environments, for example `[acceptatie]`. Without this field, the model is in all environments. |
 | `parameters` | No | See the table below. |
@@ -162,8 +164,53 @@ models:
 - Each model is one selection in the chat. All models have the same instruction and the same tools. These come from the kern and from the apps.
 - All models use the Azure resource, the API version and the key that you gave in `shared/kern.yaml` and in the Secret. `AZURE_BASE_URL` must contain `/openai/deployments/<deployment name>`.
 - To test a new model, give it `environments: [acceptatie]`. After the test, remove that line with a second pull request.
-- The environment `lokaal` sends each model to the replacement model.
+- The environment `lokaal` sends each model to the replacement model. To test the gateway on your computer: `./govchat app add litellm --env lokaal` and `./govchat local up`.
 - If you delete `shared/models.yaml`, the chat uses the one deployment from `shared/kern.yaml` with the fixed name `govchat-standaard`. A repository that was made before this file was available operates in this way, and it continues to operate.
+
+## Add a gateway (optional)
+
+You do not need a gateway to start. With only Azure models, the chat connects directly to
+Azure. Add a gateway when you want models of a different provider, or when an app must use
+the language models.
+
+1. Add the gateway to `acceptatie`:
+   ```sh
+   ./govchat app add litellm --env acceptatie
+   ```
+   This makes the folder `acceptatie/apps/litellm/`. From now on, all models of
+   `shared/models.yaml` go through the gateway in this environment. You do not write a
+   configuration for the gateway.
+2. If you want a model of a different provider, add it to `shared/models.yaml`. Give it `environments: [acceptatie]` as long as `productie` has no gateway:
+   ```yaml
+     - name: mistral-large-latest
+       label: "GovChat Mistral"
+       provider: mistral
+       key: MISTRAL_API_KEY
+       environments: [acceptatie]
+   ```
+   The providers of the LiteLLM gateway are `azure`, `openai`, `anthropic`, `mistral` and `gemini`. Then run `./govchat build`.
+3. Create the Secret of the gateway. Give the key of each provider that is not Azure:
+   ```sh
+   MISTRAL_API_KEY=... ./govchat secrets --env acceptatie
+   ```
+   The command also makes the key between the chat and the gateway. For a model that you add later, run the same command again. It adds only the new key.
+4. Commit on a branch and open a pull request. After the merge, run `./govchat verify --env acceptatie`. It shows the models that the chat gets from the gateway.
+5. To move the gateway to `productie`, run `./govchat promote` and do step 3 for `productie`.
+
+To remove the gateway:
+
+```sh
+./govchat app remove litellm --env acceptatie
+```
+
+If a model or an app needs the gateway, the command tells you. Remove that model from
+`shared/models.yaml` first. After that, the chat connects directly to Azure again, and the
+repository contains nothing about the gateway.
+
+Your organisation can also use a different gateway. A gateway is an app. Add it with its
+full address, after you put the address in `allowedSources` of `govchat.yaml`. The rules
+for a gateway are in `CONTRACT.md` of
+[`swf-modulair-manager`](https://github.com/GovChat-NL/swf-modulair-manager).
 
 ## Add an app
 
